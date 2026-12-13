@@ -6,7 +6,7 @@ metadata:
   annotations:
     argocd-image-updater.argoproj.io/image-list: evershelf=ghcr.io/dadaloop82/evershelf
     argocd-image-updater.argoproj.io/evershelf.update-strategy: semver
-    argocd-image-updater.argoproj.io/evershelf.allow-tags: regexp:^v[0-9]+\.[0-9]+\.[0-9]+$
+    argocd-image-updater.argoproj.io/evershelf.allow-tags: regexp:^[0-9]+\.[0-9]+\.[0-9]+$
 
     argocd-image-updater.argoproj.io/write-back-method: git
     argocd-image-updater.argoproj.io/git-repository: ssh://git@git.local.ongy.net:7022/ongy/argocd.git
