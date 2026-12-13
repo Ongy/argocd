@@ -3,7 +3,7 @@ kind: Kustomization
 resources:
 - deployment.yaml
 - network.yaml
-- oauth-proxy.yaml
+# - oauth-proxy.yaml
 - route.yaml
 - storage.yaml
 images:

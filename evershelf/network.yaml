@@ -35,6 +35,7 @@ spec:
   ingress:
     - fromEntities:
         - host
+        - ingress
       toPorts:
         - ports:
             - port: "80"
