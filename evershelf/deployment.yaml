@@ -23,7 +23,7 @@ spec:
             claimName: evershelf-data
       initContainers:
         - name: init-env
-          image: ghcr.io/dadaloop82/evershelf:v2.2.35
+          image: ghcr.io/dadaloop82/evershelf:2.2.35
           command:
             - sh
             - -eu
@@ -57,7 +57,7 @@ spec:
               mountPath: /data
       containers:
         - name: evershelf
-          image: ghcr.io/dadaloop82/evershelf:v2.2.35
+          image: ghcr.io/dadaloop82/evershelf:2.2.35
           env:
             - name: TZ
               value: Europe/Berlin
