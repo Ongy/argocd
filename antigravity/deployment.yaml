@@ -41,6 +41,12 @@ spec:
           value: /home/ubuntu
         - name: PATH
           value: /home/ubuntu/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        - name: HOMEASSISTANT_MCP_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: homeassistant-mcp-token
+              key: token
+              optional: true
         command:
         - /bin/bash
         - -ec
@@ -49,7 +55,14 @@ spec:
           if [ ! -f "$HOME/.gemini/config/config.json" ]; then
             printf '{\n  "cliRemoteControlHostname": "k8s-antigravity"\n}\n' > "$HOME/.gemini/config/config.json"
           fi
-          cat <<'EOF' > "$HOME/.gemini/config/mcp_config.json"
+          HA_TOKEN="$(printf '%s' "${HOMEASSISTANT_MCP_TOKEN:-}" | tr -d '\r\n')"
+          HA_ENTRY=""
+          if [ -n "$HA_TOKEN" ]; then
+            HA_ENTRY=$(printf ',\n    "homeassistant": {\n      "serverUrl": "http://homeassistant.homeassistant.svc.cluster.local/api/mcp",\n      "headers": {\n        "Authorization": "Bearer %s"\n      }\n    }' "$HA_TOKEN")
+          else
+            echo "Warning: homeassistant-mcp-token secret not found; skipping homeassistant MCP config"
+          fi
+          cat <<EOF > "$HOME/.gemini/config/mcp_config.json"
           {
             "mcpServers": {
               "mealie": {
@@ -57,10 +70,11 @@ spec:
               },
               "evershelf": {
                 "serverUrl": "http://evershelf-mcp.evershelf.svc.cluster.local:8787/mcp"
-              }
+              }${HA_ENTRY}
             }
           }
           EOF
+          chmod 600 "$HOME/.gemini/config/mcp_config.json"
           if [ ! -x "$HOME/.local/bin/agy" ]; then
             curl -fsSL https://antigravity.google/cli/install.sh | bash
           else
