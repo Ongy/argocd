@@ -47,6 +47,12 @@ spec:
               name: homeassistant-mcp-token
               key: token
               optional: true
+        - name: MUSICASSISTANT_MCP_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: musicassistant-mcp-token
+              key: token
+              optional: true
         command:
         - /bin/bash
         - -ec
@@ -62,6 +68,13 @@ spec:
           else
             echo "Warning: homeassistant-mcp-token secret not found; skipping homeassistant MCP config"
           fi
+          MA_TOKEN="$(printf '%s' "${MUSICASSISTANT_MCP_TOKEN:-}" | tr -d '\r\n')"
+          MA_ENTRY=""
+          if [ -n "$MA_TOKEN" ]; then
+            MA_ENTRY=$(printf ',\n    "musicassistant": {\n      "serverUrl": "http://music-assistant.smarthome.svc.cluster.local/mcp/v1",\n      "headers": {\n        "Authorization": "Bearer %s"\n      }\n    }' "$MA_TOKEN")
+          else
+            echo "Warning: musicassistant-mcp-token secret not found; skipping musicassistant MCP config"
+          fi
           cat <<EOF > "$HOME/.gemini/config/mcp_config.json"
           {
             "mcpServers": {
@@ -70,7 +83,7 @@ spec:
               },
               "evershelf": {
                 "serverUrl": "http://evershelf-mcp.evershelf.svc.cluster.local:8787/mcp"
-              }${HA_ENTRY}
+              }${HA_ENTRY}${MA_ENTRY}
             }
           }
           EOF
