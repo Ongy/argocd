@@ -71,7 +71,7 @@ spec:
           MA_TOKEN="$(printf '%s' "${MUSICASSISTANT_MCP_TOKEN:-}" | tr -d '\r\n')"
           MA_ENTRY=""
           if [ -n "$MA_TOKEN" ]; then
-            MA_ENTRY=$(printf ',\n    "musicassistant": {\n      "serverUrl": "http://music-assistant.smarthome.svc.cluster.local/mcp/v1",\n      "headers": {\n        "Authorization": "Bearer %s"\n      }\n    }' "$MA_TOKEN")
+            MA_ENTRY=$(printf ',\n    "musicassistant": {\n      "serverUrl": "https://musicassistant.local.ongy.net/mcp/v1",\n      "headers": {\n        "Authorization": "Bearer %s"\n      }\n    }' "$MA_TOKEN")
           else
             echo "Warning: musicassistant-mcp-token secret not found; skipping musicassistant MCP config"
           fi
@@ -80,10 +80,7 @@ spec:
             "mcpServers": {
               "mealie": {
                 "serverUrl": "http://mealie-mcp.mealie.svc.cluster.local:8000/mcp"
-              },
-              "evershelf": {
-                "serverUrl": "http://evershelf-mcp.evershelf.svc.cluster.local:8787/mcp"
-              }${HA_ENTRY}${MA_ENTRY}
+              }
             }
           }
           EOF
