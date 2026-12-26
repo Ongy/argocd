@@ -80,7 +80,7 @@ spec:
             "mcpServers": {
               "mealie": {
                 "serverUrl": "http://mealie-mcp.mealie.svc.cluster.local:8000/mcp"
-              }
+              }${HA_ENTRY}${MA_ENTRY}
             }
           }
           EOF
